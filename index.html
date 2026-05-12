@@ -156,7 +156,7 @@
       </div>
       <span class="font-bold text-gray-900 text-sm hidden sm:inline">Canteen Studio</span>
     </div>
-    <button class="flex items-center gap-1 px-2 py-1 hover:bg-gray-100 rounded-lg transition" onclick="showLoginScreen()" title="Đăng nhập vai trò">
+    <button class="flex items-center justify-center w-11 h-11 -mr-2 hover:bg-gray-100 rounded-lg transition" onclick="adminEntry()" title="Đăng nhập / Vào Admin">
       <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
     </button>
   </div>
@@ -197,21 +197,58 @@
 
 <main id="mainArea"></main>
 
+<!-- Mobile bottom tab bar for admin views (hidden on desktop where sidebar is shown) -->
+<nav id="adminBottomNav" class="fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-white border-t border-gray-200 shadow-2xl hidden">
+  <div class="grid grid-cols-5">
+    <button data-tab="admin" class="bnav flex flex-col items-center gap-0.5 py-2 px-1 text-gray-500 active:bg-gray-100 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <span class="text-[10px] font-bold">Báo cáo</span>
+    </button>
+    <button data-tab="kitchen" class="bnav flex flex-col items-center gap-0.5 py-2 px-1 text-gray-500 active:bg-gray-100 transition relative">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      <span class="text-[10px] font-bold">Đơn cần làm</span>
+      <span id="bnavKitchenPill" class="absolute top-1 right-3 w-4 h-4 bg-red-500 text-white text-[9px] font-black rounded-full flex items-center justify-center hidden">0</span>
+    </button>
+    <button data-tab="customers" class="bnav flex flex-col items-center gap-0.5 py-2 px-1 text-gray-500 active:bg-gray-100 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+      <span class="text-[10px] font-bold">Khách</span>
+    </button>
+    <button data-tab="debt" class="bnav flex flex-col items-center gap-0.5 py-2 px-1 text-gray-500 active:bg-gray-100 transition relative">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/></svg>
+      <span class="text-[10px] font-bold">Công nợ</span>
+      <span id="bnavDebtPill" class="absolute top-1 right-3 w-5 px-1 h-4 bg-red-500 text-white text-[9px] font-black rounded-full flex items-center justify-center hidden">0</span>
+    </button>
+    <button id="bnavMore" class="bnav flex flex-col items-center gap-0.5 py-2 px-1 text-gray-500 active:bg-gray-100 transition" onclick="document.getElementById('bottomMenu').classList.toggle('hidden')">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <span class="text-[10px] font-bold">Thêm</span>
+    </button>
+  </div>
+</nav>
+<div id="bottomMenu" class="fixed bottom-16 right-2 z-30 hidden lg:hidden bg-white border border-gray-200 rounded-xl shadow-2xl p-2 min-w-[200px]">
+  <button data-tab="orders-admin" class="w-full text-left px-3 py-2.5 hover:bg-gray-100 rounded-lg text-sm flex items-center gap-2"><span>📋</span><span>Tất cả đơn</span></button>
+  <button data-tab="qr" class="w-full text-left px-3 py-2.5 hover:bg-gray-100 rounded-lg text-sm flex items-center gap-2"><span>🧾</span><span>Phòng & QR</span></button>
+  <button data-tab="system" class="w-full text-left px-3 py-2.5 hover:bg-gray-100 rounded-lg text-sm flex items-center gap-2"><span>🔒</span><span>Hệ thống</span></button>
+  <button data-tab="settings" class="w-full text-left px-3 py-2.5 hover:bg-gray-100 rounded-lg text-sm flex items-center gap-2"><span>⚙️</span><span>Cài đặt</span></button>
+  <div class="border-t border-gray-100 my-1"></div>
+  <button data-tab="home" class="w-full text-left px-3 py-2.5 hover:bg-brand-50 rounded-lg text-sm flex items-center gap-2 text-brand-700 font-bold"><span>👤</span><span>Về app khách</span></button>
+  <button onclick="logout()" class="w-full text-left px-3 py-2.5 hover:bg-red-50 rounded-lg text-sm flex items-center gap-2 text-red-700"><span>🚪</span><span>Đăng xuất</span></button>
+</div>
+
 <!-- Cart bar customer -->
-<div id="cartbar" class="fixed bottom-0 left-0 right-0 z-30 px-4 sm:px-6 pb-3 pt-2 pointer-events-none hidden">
-  <div class="max-w-4xl mx-auto pointer-events-auto bg-white rounded-2xl shadow-2xl border border-gray-200 p-3 flex items-center gap-3">
+<div id="cartbar" class="fixed bottom-0 left-0 right-0 z-30 px-3 sm:px-6 pb-3 pt-2 pointer-events-none hidden">
+  <div class="max-w-4xl mx-auto pointer-events-auto bg-white rounded-2xl shadow-2xl border border-gray-200 p-3 flex items-center gap-2 sm:gap-3">
     <div class="flex-1 min-w-0">
-      <div class="text-[11px] text-gray-500 truncate" id="cartRoomLabel">—</div>
-      <div class="font-black text-brand-600 text-base" id="cartTotal">0 ₫</div>
+      <div class="text-[10px] sm:text-[11px] text-gray-500 truncate" id="cartRoomLabel">—</div>
+      <div class="font-black text-brand-600 text-lg sm:text-base" id="cartTotal">0 ₫</div>
       <div class="text-[10px] text-gray-500" id="cartCount">0 món</div>
     </div>
-    <button class="px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg text-xs font-bold" id="btnViewCart">Xem giỏ</button>
-    <button class="px-4 py-2.5 bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white text-sm font-bold rounded-xl shadow-md shadow-brand-500/30" id="btnCheckout">Đặt đơn</button>
+    <button class="hidden sm:block px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg text-xs font-bold" id="btnViewCart">Xem giỏ</button>
+    <button class="min-w-[110px] px-4 py-3 sm:py-2.5 bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white text-base sm:text-sm font-bold rounded-xl shadow-md shadow-brand-500/30" id="btnCheckout">Đặt đơn →</button>
   </div>
 </div>
 
 <!-- Debt bar customer -->
-<div id="debtBar" class="fixed bottom-0 left-0 right-0 z-29 px-4 sm:px-6 pb-3 pt-2 pointer-events-none hidden">
+<div id="debtBar" class="fixed bottom-0 left-0 right-0 z-[29] px-4 sm:px-6 pb-3 pt-2 pointer-events-none hidden">
   <div class="max-w-4xl mx-auto pointer-events-auto bg-gradient-to-r from-red-50 to-orange-50 rounded-2xl shadow-2xl border-2 border-red-200 p-2 flex items-center gap-2">
     <div class="flex items-center gap-2 px-2 flex-1 min-w-0">
       <div class="w-9 h-9 rounded-xl bg-red-500 flex items-center justify-center flex-shrink-0 shadow-md shadow-red-500/30">
@@ -341,6 +378,13 @@
 <script>
 try {
 /* ================== DATA ================== */
+// Production base URL — must match GitHub Pages deploy URL. QR codes encode this.
+const BASE_URL = 'https://phanngoc18493.github.io/canteen/';
+const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:';
+const IS_PROD_DOMAIN = location.origin + location.pathname.replace(/[^/]*$/,'') === BASE_URL;
+// Demo data flag — auto-detect if app has placeholder/sample data
+const HAS_DEMO_DATA = true; // Set to false after first real customer/order in production
+
 const AIRTABLE = {
   baseId:'appMNqWnG9jEGa2if', pageId:'pagCTtL8sDs1kX2Dm',
   keys:{ room:'Phòng live', area:'Khu Vực', floor:'Tầng', item:'Tên Món', qty:'Số Lượng', orderBy:'Người Đặt', note:'Ghi Chú' }
@@ -580,6 +624,24 @@ function setTab(name){
   else { sb.classList.add('hidden'); sb.classList.remove('flex'); }
   $('#customerHeader').style.display = isAdmin ? 'none' : '';
   $('#adminWrap').style.display = isAdmin ? '' : 'none';
+  // Mobile bottom nav for admin
+  const bnav = $('#adminBottomNav');
+  if (bnav) {
+    bnav.classList.toggle('hidden', !isAdmin);
+    // Update active state
+    $$('.bnav').forEach(b => {
+      const a = b.dataset.tab===name;
+      b.classList.toggle('text-brand-600', a);
+      b.classList.toggle('text-gray-500', !a);
+      // Hide buttons user doesn't have permission for
+      if (b.dataset.tab) b.style.display = canAccess(b.dataset.tab) ? '' : 'none';
+    });
+    // Close more menu
+    $('#bottomMenu')?.classList.add('hidden');
+  }
+  // Add bottom padding to main on mobile admin to prevent content hiding behind bottom nav
+  const mainEl = $('#mainArea');
+  if (isAdmin) mainEl.classList.add('pb-20','lg:pb-0');
   $$('.nav-link').forEach(n => { n.classList.toggle('active', n.dataset.tab===name); });
   $$('.cust-tab').forEach(b => {
     const a = b.dataset.tab===name;
@@ -606,12 +668,16 @@ function setTab(name){
   else if (name==='settings') renderSettings();
   // Apply role-based sidebar visibility
   $$('.nav-link').forEach(n => { n.style.display = canAccess(n.dataset.tab)?'':'none'; });
-  // Update role badge in sidebar
+  // Update role badge in sidebar (safe DOM build, no innerHTML to prevent XSS)
   const rb = $('#sidebarRoleBadge');
   if (rb) {
     const r = ROLES[currentRole];
     const u = currentUser ? STORE.users.find(x=>x.username===currentUser) : null;
-    rb.innerHTML = `<div class="text-[10px] text-gray-500">Đang đăng nhập</div><div class="font-bold text-gray-900 text-xs flex items-center gap-1.5"><span>${r.icon}</span>${u?u.name:r.label}</div>${u?`<div class="text-[10px] text-gray-500 mt-0.5">@${u.username} · ${r.label}</div>`:''}`;
+    rb.innerHTML = '';
+    rb.appendChild(el('div',{class:'text-[10px] text-gray-500'},'Đang đăng nhập'));
+    rb.appendChild(el('div',{class:'font-bold text-gray-900 text-xs flex items-center gap-1.5'},
+      el('span',null, r.icon), u?u.name:r.label));
+    if (u) rb.appendChild(el('div',{class:'text-[10px] text-gray-500 mt-0.5'},'@'+u.username+' · '+r.label));
   }
   updateBars(); updatePills();
   closeSidebar();
@@ -711,7 +777,15 @@ function logout(){
   if (currentRole !== 'customer') writeAudit('Đăng xuất', 'User chủ động');
   setRole('customer'); setTab('home'); toast('Đã đăng xuất');
 }
-window.logout = logout; window.showLoginScreen = showLoginScreen;
+// Smart admin entry: skip login if already authenticated
+function adminEntry(){
+  if (currentRole && currentRole !== 'customer') {
+    setTab(currentRole === 'staff' ? 'kitchen' : 'admin');
+  } else {
+    showLoginScreen();
+  }
+}
+window.logout = logout; window.showLoginScreen = showLoginScreen; window.adminEntry = adminEntry;
 function openSidebar(){ $('#sidebar').classList.remove('-translate-x-full'); $('#sidebarOverlay').classList.remove('hidden'); }
 function closeSidebar(){ if (window.innerWidth < 1024) $('#sidebar').classList.add('-translate-x-full'); $('#sidebarOverlay').classList.add('hidden'); }
 function goHome(){ STORE.room=null; persist(); setTab('home'); }
@@ -759,6 +833,9 @@ function updatePills(){
     sap2.textContent = String(today);
     sap2.classList.toggle('hidden', today===0);
   }
+  // Mobile bottom nav pills
+  const bkp = $('#bnavKitchenPill'); if (bkp) { bkp.textContent = String(activeAll); bkp.classList.toggle('hidden', activeAll===0); }
+  const bdp = $('#bnavDebtPill'); if (bdp) { const dt=STORE.orders.filter(o=>o.payment==='debt'&&!o.paidAt&&o.status!=='Huy').reduce((s,o)=>s+o.total,0); bdp.textContent = dt>0?'!':'0'; bdp.classList.toggle('hidden', dt===0); }
 }
 
 /* ================== HOME = ROOM PICKER + MENU ================== */
@@ -836,12 +913,12 @@ function renderMenu(main){
     items.forEach(m => {
       const ci = STORE.cart.find(x=>x.n===m.n);
       const qty = ci?.q || 0;
-      const qtyEl = el('div',{class:'flex items-center gap-1'});
+      const qtyEl = el('div',{class:'flex items-center gap-1.5'});
       if (qty>0){
-        qtyEl.appendChild(el('button',{class:'w-8 h-8 rounded-lg border border-gray-200 hover:bg-brand-50 hover:border-brand-300 hover:text-brand-600 text-base font-bold',onclick:()=>changeQty(m.n,-1)},'−'));
-        qtyEl.appendChild(el('div',{class:'min-w-[20px] text-center font-bold text-sm tabular-nums'}, String(qty)));
+        qtyEl.appendChild(el('button',{class:'w-11 h-11 rounded-xl border border-gray-200 hover:bg-brand-50 hover:border-brand-300 hover:text-brand-600 active:bg-brand-100 text-xl font-bold',onclick:()=>changeQty(m.n,-1)},'−'));
+        qtyEl.appendChild(el('div',{class:'min-w-[24px] text-center font-bold text-base tabular-nums'}, String(qty)));
       }
-      qtyEl.appendChild(el('button',{class:`w-8 h-8 rounded-lg ${qty>0?'border border-gray-200 hover:bg-brand-50 hover:border-brand-300 hover:text-brand-600':'bg-brand-500 text-white hover:bg-brand-600 shadow-md shadow-brand-500/30'} text-base font-bold`,onclick:()=>changeQty(m.n,1)},'+'));
+      qtyEl.appendChild(el('button',{class:`w-11 h-11 rounded-xl ${qty>0?'border border-gray-200 hover:bg-brand-50 hover:border-brand-300 hover:text-brand-600':'bg-brand-500 text-white hover:bg-brand-600 active:bg-brand-700 shadow-md shadow-brand-500/30'} text-xl font-bold`,onclick:()=>changeQty(m.n,1)},'+'));
       list.appendChild(el('div',{class:'flex items-center gap-3 bg-white border border-gray-100 rounded-2xl p-3'},
         el('div',{class:`w-12 h-12 rounded-xl bg-gradient-to-br ${m.bg} flex items-center justify-center flex-shrink-0`}, el('span',{class:'text-2xl'}, m.e)),
         el('div',{class:'flex-1 min-w-0'},
@@ -1587,7 +1664,7 @@ function renderDebt(){
 function exportCsv(){
   const rows=[['Ma_Don','Thoi_Gian','Phong','Khu','Tang','Nguoi_Dat','TT','Mon','SL','Don_Gia','Thanh_Tien','TrangThai','Da_TT','Ghi_Chu']];
   STORE.orders.forEach(o => o.items.forEach(it => rows.push([o.id,o.at,o.room,o.area,o.floor,o.by,PAYMENT[o.payment||'cash'],it.n,it.q,it.p,it.p*it.q,STATUS[o.status],o.paidAt||'',(o.note||'').replace(/[\r\n]+/g,' ')])));
-  download('canteen-orders-'+todayKey()+'.csv', '﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'), 'text/csv;charset=utf-8');
+  download('canteen-orders-'+todayKey()+'.csv', '﻿'+rows.map(r=>r.map(csvEscape).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
   toast('Đã tải CSV');
 }
 function exportDebtCsv(){
@@ -1595,12 +1672,21 @@ function exportDebtCsv(){
   const m = {};
   STORE.orders.filter(o=>o.payment==='debt'&&!o.paidAt&&o.status!=='Huy').forEach(o=>{ m[o.room]=m[o.room]||{c:0,t:0,o:o.at}; m[o.room].c++; m[o.room].t+=o.total; if(o.at<m[o.room].o) m[o.room].o=o.at; });
   Object.entries(m).forEach(([rn,d])=>{ const r=ROOMS.find(x=>x.n===rn); rows.push([rn,r?.a||'',r?.f||'',d.c,d.t,d.o]); });
-  download('canteen-debt-'+todayKey()+'.csv', '﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'), 'text/csv;charset=utf-8');
+  download('canteen-debt-'+todayKey()+'.csv', '﻿'+rows.map(r=>r.map(csvEscape).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
   toast('Đã tải CSV');
 }
 function download(name, content, type){
   const blob=new Blob([content],{type}); const a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download=name; a.click(); URL.revokeObjectURL(a.href);
+}
+// CSV injection guard: prefix with apostrophe if cell starts with =+-@\t\r
+function csvSafe(v) {
+  const s = String(v==null?'':v);
+  return /^[=+\-@\t\r]/.test(s) ? "'"+s : s;
+}
+function csvEscape(v) {
+  const s = csvSafe(v);
+  return '"'+s.replace(/"/g,'""')+'"';
 }
 
 /* ================== QR ================== */
@@ -1689,10 +1775,16 @@ function renderQR(){
   grid.appendChild(leftCard);
 
   const right = el('div',{class:'xl:col-span-2 space-y-4'});
+  const currentBase = location.href.split('?')[0].split('#')[0];
+  const baseUrlMismatch = !IS_LOCAL && currentBase !== BASE_URL;
   right.appendChild(el('div',{class:'bg-white rounded-2xl border border-gray-100 shadow-card p-4'},
-    el('label',{class:'block text-[11px] font-bold text-gray-700 mb-1.5'},'URL host file (URL bạn upload)'),
-    el('input',{class:'w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs focus:outline-none focus:border-brand-400 focus:bg-white font-mono',id:'qrBase',value:location.href.split('?')[0].split('#')[0],oninput:renderPrintPreview}),
-    el('div',{class:'text-[10px] text-gray-500 mt-1.5'},'⚠️ QR encode URL này. Phải là URL https công khai trước khi in.')));
+    el('label',{class:'block text-[11px] font-bold text-gray-700 mb-1.5'},'URL host file (QR encode URL này)'),
+    el('input',{class:'w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs focus:outline-none focus:border-brand-400 focus:bg-white font-mono',id:'qrBase',value: BASE_URL || currentBase,oninput:renderPrintPreview}),
+    IS_LOCAL ? el('div',{class:'mt-2 p-2 bg-red-50 border border-red-200 rounded text-[11px] text-red-800'},
+      '🚫 Đang mở local (file:// hoặc localhost). KHÔNG được in QR — điện thoại quét sẽ không mở được. Mở qua URL https://... mới in.')
+    : baseUrlMismatch ? el('div',{class:'mt-2 p-2 bg-amber-50 border border-amber-200 rounded text-[11px] text-amber-800'},
+      '⚠️ URL hiện tại ('+currentBase+') khác BASE_URL hard-code ('+BASE_URL+'). Sửa BASE_URL trong code nếu deploy domain mới.')
+    : el('div',{class:'text-[10px] text-gray-500 mt-1.5'},'✓ URL production — sẵn sàng in QR.')));
 
   const setCard = el('div',{class:'bg-white rounded-2xl border border-gray-100 shadow-card overflow-hidden'},
     el('div',{class:'px-4 py-3 border-b border-gray-100 flex items-center gap-2'}, el('span',{class:'text-base'},'🖨️'), el('span',{class:'font-bold text-gray-900 text-sm'},'Tùy chỉnh in')));
@@ -1801,7 +1893,7 @@ function renderPrintPreview(){
 function exportRoomsCsv(){
   const rows = [['Khu','Tang','Phong','Slug','Storage','Don']];
   ROOMS.forEach(r => rows.push([AREAS[r.a],r.f,r.n,slug(r),r.storage?'Yes':'',ordersThisRoom(r.n)]));
-  download('canteen-rooms-'+todayKey()+'.csv', '﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'), 'text/csv;charset=utf-8');
+  download('canteen-rooms-'+todayKey()+'.csv', '﻿'+rows.map(r=>r.map(csvEscape).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
   toast('Đã tải CSV');
 }
 function printSelected(){
@@ -1814,6 +1906,21 @@ function renderSettings(){
   const main = $('#mainArea');
   setAdminHeader('Cài đặt', 'PIN từng vai trò, Airtable, sao lưu');
   main.appendChild(el('div',{class:'max-w-2xl space-y-4'},
+    // Limitations warning
+    el('div',{class:'bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-500 rounded-r-xl p-4 text-xs text-amber-900'},
+      el('div',{class:'font-bold text-amber-900 text-sm mb-2 flex items-center gap-2'},
+        el('span',null,'⚠️'), 'Lưu ý kỹ thuật cho admin'),
+      el('ul',{class:'list-disc list-inside space-y-1 leading-relaxed'},
+        el('li',null,'Dữ liệu lưu trên ', el('b',null,'từng trình duyệt thiết bị'),' — không tự sync giữa máy admin/kế toán/nhân viên. Cần Backup → Restore JSON định kỳ.'),
+        el('li',null,'Phân quyền chạy ', el('b',null,'phía client'),' — người biết kỹ thuật mở DevTools có thể bypass. Phù hợp ', el('b',null,'PoC / canteen 1 quán'),', không cho enterprise/chuỗi.'),
+        el('li',null,'PIN mặc định ', el('b',null,'đã hash SHA-256'),' nhưng salt nằm trong code → có thể brute-force. Đặt PIN ', el('b',null,'4-6 chữ số khó đoán'),', đổi định kỳ.'),
+        el('li',null,'Đơn được gửi Airtable bằng ', el('b',null,'form prefill 1 chiều'),' (chỉ món đầu, các món còn lại trong ô Ghi Chú). Không sync ngược.'),
+        el('li',null,'Báo cáo P&L là ', el('b',null,'ước tính'),' từ giá vốn hard-code trong menu + chi phí cố định. Chưa có nhập kho thật.'),
+        el('li',null,'Phụ thuộc ', el('b',null,'Tailwind/Inter/QRCode CDN'),' — mất mạng = giao diện vỡ. Cần CDN cache hoặc inline asset cho 100% offline.')),
+      el('div',{class:'mt-3 text-[11px] text-amber-800'},'Khi cần production thật cho > 1000 đơn/tháng, đề xuất Batch 2 + thêm backend Supabase/Firebase.')),
+    HAS_DEMO_DATA ? el('div',{class:'bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900'},
+      el('div',{class:'font-bold flex items-center gap-2'},'🧪 Đang có demo data:'),
+      el('div',{class:'text-[11px] mt-1'},'3 khách mẫu (Minh Anh / Chị Trang / Anh Đức) + 5 user mẫu (admin/ketoan/giamdoc/pha1/pha2). Xoá khi đi vào vận hành thật bằng tab Hệ thống và Khách hàng.')) : null,
     settingsCard('🔒 Quản lý tài khoản', [
       el('div',{class:'p-3 bg-blue-50 border border-blue-200 rounded-lg'},
         el('div',{class:'font-bold text-blue-900 text-xs mb-1'},'ℹ️ Tài khoản giờ quản lý ở tab "Hệ thống"'),
@@ -2624,12 +2731,12 @@ function renderAuditLog(main){
 function exportAuditCsv() {
   const rows = [['Thoi_diem','Username','Vai_tro','Hanh_dong','Chi_tiet','Thiet_bi']];
   STORE.audit.forEach(a => rows.push([a.at, a.user, a.role, a.action, (a.detail||'').replace(/[\r\n]+/g,' '), (a.device||'').slice(0,80)]));
-  download('canteen-audit-'+todayKey()+'.csv', '﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'), 'text/csv;charset=utf-8');
+  download('canteen-audit-'+todayKey()+'.csv', '﻿'+rows.map(r=>r.map(csvEscape).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
   toast('Đã tải audit log');
 }
 
 /* ================== INIT ================== */
-window.__BUILD = '2026-05-12-v7';
+window.__BUILD = '2026-05-12-v9-securitypatch';
 const initTab = parseUrl();
 // If user lands on admin tab without role, force login first
 if (ADMIN_TABS.includes(initTab) && currentRole === 'customer') {
